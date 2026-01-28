@@ -1,19 +1,28 @@
 import React, { useState } from "react";
 import NoteContext from "./NoteContext";
+import { API_URL } from '../../config';
 
 const NoteState = (props) => {
-    const host = "http://localhost:8000";
+    // Use API_URL from config (fallbacks are handled in config.js)
+    const host = API_URL;
     const notesInitial = [];
     const [notes, setNotes] = useState(notesInitial);
     
-    // Get all notes
+    // Helper to get auth token from localStorage
+    const getAuthToken = () => {
+        // some components store the token under 'token'
+        return localStorage.getItem('token') || '';
+    };
+    
+    // Get all notes for the logged-in user
     const getNotes = async () => {
         try {
+            const token = getAuthToken();
             const response = await fetch(`${host}/api/notes/fetchallnotes`, {
                 method: 'GET',
                 headers: {
                     'Content-Type': 'application/json',
-                    'auth-token': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiNjk1ZWM2NjgxZjJhMGEzZjhhZmJiYzhmIn0sImlhdCI6MTc2NzgxODg1Nn0.Wi5O3lfylfV_vwbvPmXTLCpDFzJuXum-XddjYhaRCnM'
+                    'auth-token': token
                 }
             });
             const json = await response.json();
@@ -22,7 +31,7 @@ const NoteState = (props) => {
             if (Array.isArray(json)) {
                 setNotes(json);
             } else {
-                console.error("Error:", json);
+                console.error("Error fetching notes:", json);
                 setNotes([]);
             }
         } catch (error) {
@@ -31,15 +40,16 @@ const NoteState = (props) => {
         }
     };
 
-    // Add a note
+    // Add a note (belongs to logged-in user)
     const addNote = async (title, description, tag) => {
         console.log("addNote called with:", { title, description, tag });
         try {
+            const token = getAuthToken();
             const response = await fetch(`${host}/api/notes/addnote`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'auth-token': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiNjk1ZWM2NjgxZjJhMGEzZjhhZmJiYzhmIn0sImlhdCI6MTc2NzgxODg1Nn0.Wi5O3lfylfV_vwbvPmXTLCpDFzJuXum-XddjYhaRCnM'
+                    'auth-token': token
                 },
                 body: JSON.stringify({ title, description, tag })
             });
@@ -68,11 +78,12 @@ const NoteState = (props) => {
     // Delete a note
     const deleteNote = async (id) => {
         try {
+            const token = getAuthToken();
             const response = await fetch(`${host}/api/notes/deletenote/${id}`, {
                 method: 'DELETE',
                 headers: {
                     'Content-Type': 'application/json',
-                    'auth-token': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiNjk1ZWM2NjgxZjJhMGEzZjhhZmJiYzhmIn0sImlhdCI6MTc2NzgxODg1Nn0.Wi5O3lfylfV_vwbvPmXTLCpDFzJuXum-XddjYhaRCnM'
+                    'auth-token': token
                 }
             });
             const json = await response.json();
@@ -89,11 +100,12 @@ const NoteState = (props) => {
     const editNote = async (id, title, description, tag) => {
         console.log("editNote called with:", { id, title, description, tag });
         try {
+            const token = getAuthToken();
             const response = await fetch(`${host}/api/notes/updatenote/${id}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
-                    'auth-token': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiNjk1ZWM2NjgxZjJhMGEzZjhhZmJiYzhmIn0sImlhdCI6MTc2NzgxODg1Nn0.Wi5O3lfylfV_vwbvPmXTLCpDFzJuXum-XddjYhaRCnM'
+                    'auth-token': token
                 },
                 body: JSON.stringify({ title, description, tag })
             });
